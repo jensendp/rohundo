@@ -58,7 +58,7 @@ docker-compose up -d   # Start PostgreSQL locally
 docker-compose down    # Stop PostgreSQL
 ```
 
-Always run `pnpm lint` and `pnpm typecheck` before considering any change complete. CI will enforce this, but catching it locally is faster.
+Always run `pnpm lint`, `pnpm typecheck`, and `pnpm test` before considering any change complete. CI will enforce this, but catching it locally is faster.
 
 ## Code Conventions
 
@@ -89,6 +89,79 @@ Always run `pnpm lint` and `pnpm typecheck` before considering any change comple
 - Use the `@/*` alias for imports within `apps/web/src/`. Example: `import { Button } from '@/components/ui/button'`
 - Use the package name for cross-package imports. Example: `import { prisma } from '@rohundo/db'`
 - Group imports: external packages first, then internal (`@rohundo/*`), then local (`@/*`), separated by blank lines.
+
+## Testing
+
+Tests are a first-class requirement, not an afterthought. Every PR that adds or modifies behaviour must include tests. Open source contributors rely on the test suite to understand expected behaviour and to know when they've broken something.
+
+### Framework
+
+| Tool | Purpose |
+|---|---|
+| **Vitest** | Unit and integration test runner |
+| **React Testing Library** | Component tests for client components |
+| **@testing-library/user-event** | Simulating real user interactions |
+| **Playwright** | End-to-end tests (critical user flows) |
+
+### Commands
+
+```bash
+pnpm test           # Run all tests once
+pnpm test:watch     # Run tests in watch mode
+pnpm test:e2e       # Run Playwright E2E tests
+```
+
+### What to Test
+
+**Always test:**
+- Server actions — all success and error paths
+- Pure utility functions — every branch
+- Client components — render output, user interactions, error states
+- Critical user flows E2E — register, login, core feature interactions
+
+**You do not need to test:**
+- Next.js framework behaviour (routing, middleware internals)
+- Third-party library internals
+- Trivial pass-through wrappers with no logic
+
+### Test File Location
+
+Co-locate tests with the code they test:
+
+```
+src/app/(auth)/login/
+├── actions.ts
+├── actions.test.ts   ← tests for the server action logic
+└── page.tsx
+
+src/lib/
+├── utils.ts
+└── utils.test.ts
+```
+
+E2E tests live in `e2e/` at the app root.
+
+### Test Naming
+
+```typescript
+describe('register action', () => {
+  it('returns an error when email already exists', async () => { ... })
+  it('creates a user and signs in when credentials are valid', async () => { ... })
+})
+```
+
+Use plain English. A failing test name should read like a bug report.
+
+### Mocking
+
+- Mock `@rohundo/db` (Prisma) in unit tests — never hit a real database in unit tests.
+- Mock `next-auth` `signIn`/`signOut` where needed.
+- Use `vi.mock()` at the top of the test file.
+- Reset mocks between tests with `vi.clearAllMocks()` in `beforeEach`.
+
+### Coverage
+
+Aim for meaningful coverage, not a coverage percentage. A well-named test that covers a real failure mode is worth more than ten tests that cover lines without asserting anything useful.
 
 ## Git Conventions
 
@@ -131,7 +204,9 @@ These rules apply to all AI agents (Claude Code, Copilot, etc.) contributing to 
 
 ### You MUST
 - Read and follow this file and any CLAUDE.md in subdirectories before making changes.
-- Run `pnpm lint` and `pnpm typecheck` after every non-trivial change.
+- Run `pnpm lint`, `pnpm typecheck`, and `pnpm test` after every non-trivial change.
+- Write tests for every server action, utility function, and non-trivial client component.
+- Ensure all existing tests pass before opening a PR.
 - Keep changes focused. One PR = one logical change.
 - Write the minimum code needed to accomplish the task. No gold-plating.
 - Follow the existing patterns in the codebase. Match the style of surrounding code.
