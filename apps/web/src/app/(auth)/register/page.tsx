@@ -5,14 +5,7 @@ import Link from 'next/link'
 import { register } from './actions'
 
 export default function RegisterPage() {
-  const [state, formAction, pending] = useActionState(
-    async (_prev: { error: string } | null, formData: FormData) => {
-      const result = await register(formData)
-      if ('error' in result) return result
-      return null
-    },
-    null
-  )
+  const [state, formAction, pending] = useActionState(register, null)
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-8 shadow-sm">

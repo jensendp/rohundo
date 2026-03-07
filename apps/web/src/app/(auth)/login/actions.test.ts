@@ -24,17 +24,17 @@ describe('login action', () => {
   })
 
   it('returns an error when email is missing', async () => {
-    const result = await login(makeFormData({ password: 'password123' }))
+    const result = await login(null, makeFormData({ password: 'password123' }))
     expect(result).toEqual({ error: 'Email and password are required.' })
   })
 
   it('returns an error when password is missing', async () => {
-    const result = await login(makeFormData({ email: 'a@b.com' }))
+    const result = await login(null, makeFormData({ email: 'a@b.com' }))
     expect(result).toEqual({ error: 'Email and password are required.' })
   })
 
   it('calls signIn with the correct credentials', async () => {
-    await login(makeFormData({ email: 'a@b.com', password: 'password123' }))
+    await login(null, makeFormData({ email: 'a@b.com', password: 'password123' }))
 
     expect(mockSignIn).toHaveBeenCalledWith('credentials', {
       email: 'a@b.com',
@@ -46,7 +46,7 @@ describe('login action', () => {
   it('returns an error when signIn throws an AuthError', async () => {
     mockSignIn.mockRejectedValue(new AuthError('CredentialsSignin'))
 
-    const result = await login(makeFormData({ email: 'a@b.com', password: 'wrongpassword' }))
+    const result = await login(null, makeFormData({ email: 'a@b.com', password: 'wrongpassword' }))
     expect(result).toEqual({ error: 'Invalid email or password.' })
   })
 
@@ -54,7 +54,7 @@ describe('login action', () => {
     mockSignIn.mockRejectedValue(new Error('Database connection failed'))
 
     await expect(
-      login(makeFormData({ email: 'a@b.com', password: 'password123' }))
+      login(null, makeFormData({ email: 'a@b.com', password: 'password123' }))
     ).rejects.toThrow('Database connection failed')
   })
 })
