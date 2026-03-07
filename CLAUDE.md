@@ -26,15 +26,15 @@ The `apps/` directory contains deployable applications. The `packages/` director
 
 ## Tech Stack
 
-| Layer | Choice | Notes |
-|---|---|---|
-| Framework | Next.js 15 (App Router) | No Pages Router. App Router only. |
-| Language | TypeScript (strict) | No `any`. No `@ts-ignore`. Fix types properly. |
-| Styling | Tailwind CSS | No CSS modules, no styled-components. Tailwind only. |
-| Database | PostgreSQL via Prisma | All DB access goes through `@rohundo/db`. |
-| Auth | Auth.js (NextAuth v5) | Email/password now, OAuth later. |
-| Package manager | pnpm | Never use npm or yarn in this repo. |
-| Monorepo | Turborepo | Use turbo tasks, not raw scripts, for build/lint/typecheck. |
+| Layer           | Choice                  | Notes                                                       |
+| --------------- | ----------------------- | ----------------------------------------------------------- |
+| Framework       | Next.js 15 (App Router) | No Pages Router. App Router only.                           |
+| Language        | TypeScript (strict)     | No `any`. No `@ts-ignore`. Fix types properly.              |
+| Styling         | Tailwind CSS            | No CSS modules, no styled-components. Tailwind only.        |
+| Database        | PostgreSQL via Prisma   | All DB access goes through `@rohundo/db`.                   |
+| Auth            | Auth.js (NextAuth v5)   | Email/password now, OAuth later.                            |
+| Package manager | pnpm                    | Never use npm or yarn in this repo.                         |
+| Monorepo        | Turborepo               | Use turbo tasks, not raw scripts, for build/lint/typecheck. |
 
 ## Development Commands
 
@@ -58,11 +58,12 @@ docker-compose up -d   # Start PostgreSQL locally
 docker-compose down    # Stop PostgreSQL
 ```
 
-Always run `pnpm lint` and `pnpm typecheck` before considering any change complete. CI will enforce this, but catching it locally is faster.
+Always run `pnpm lint`, `pnpm typecheck`, and `pnpm test` before considering any change complete. CI will enforce this, but catching it locally is faster.
 
 ## Code Conventions
 
 ### TypeScript
+
 - Strict mode is on. All types must be explicit where inference is insufficient.
 - No `any`. If you need an escape hatch, use `unknown` and narrow the type.
 - No `@ts-ignore` or `@ts-expect-error` without a comment explaining why.
@@ -70,6 +71,7 @@ Always run `pnpm lint` and `pnpm typecheck` before considering any change comple
 - Export types from the file they are defined in. Do not create barrel `types.ts` files unless there is a clear shared need.
 
 ### General
+
 - No unused variables or imports. TypeScript's `noUnusedLocals` will catch these.
 - Prefer `const` over `let`. Never use `var`.
 - Prefer early returns over deeply nested conditionals.
@@ -78,6 +80,7 @@ Always run `pnpm lint` and `pnpm typecheck` before considering any change comple
 - Do not add `console.log` to committed code. Use proper error handling.
 
 ### Naming
+
 - Files and directories: `kebab-case`
 - React components: `PascalCase`
 - Functions and variables: `camelCase`
@@ -86,13 +89,90 @@ Always run `pnpm lint` and `pnpm typecheck` before considering any change comple
 - Database columns: `camelCase` in Prisma, mapped to `snake_case` in DB where Prisma handles it automatically
 
 ### Imports
+
 - Use the `@/*` alias for imports within `apps/web/src/`. Example: `import { Button } from '@/components/ui/button'`
 - Use the package name for cross-package imports. Example: `import { prisma } from '@rohundo/db'`
 - Group imports: external packages first, then internal (`@rohundo/*`), then local (`@/*`), separated by blank lines.
 
+## Testing
+
+Tests are a first-class requirement, not an afterthought. Every PR that adds or modifies behaviour must include tests. Open source contributors rely on the test suite to understand expected behaviour and to know when they've broken something.
+
+### Framework
+
+| Tool                            | Purpose                                |
+| ------------------------------- | -------------------------------------- |
+| **Vitest**                      | Unit and integration test runner       |
+| **React Testing Library**       | Component tests for client components  |
+| **@testing-library/user-event** | Simulating real user interactions      |
+| **Playwright**                  | End-to-end tests (critical user flows) |
+
+### Commands
+
+```bash
+pnpm test           # Run all tests once
+pnpm test:watch     # Run tests in watch mode
+pnpm test:e2e       # Run Playwright E2E tests
+```
+
+### What to Test
+
+**Always test:**
+
+- Server actions — all success and error paths
+- Pure utility functions — every branch
+- Client components — render output, user interactions, error states
+- Critical user flows E2E — register, login, core feature interactions
+
+**You do not need to test:**
+
+- Next.js framework behaviour (routing, middleware internals)
+- Third-party library internals
+- Trivial pass-through wrappers with no logic
+
+### Test File Location
+
+Co-locate tests with the code they test:
+
+```
+src/app/(auth)/login/
+├── actions.ts
+├── actions.test.ts   ← tests for the server action logic
+└── page.tsx
+
+src/lib/
+├── utils.ts
+└── utils.test.ts
+```
+
+E2E tests live in `e2e/` at the app root.
+
+### Test Naming
+
+```typescript
+describe('register action', () => {
+  it('returns an error when email already exists', async () => { ... })
+  it('creates a user and signs in when credentials are valid', async () => { ... })
+})
+```
+
+Use plain English. A failing test name should read like a bug report.
+
+### Mocking
+
+- Mock `@rohundo/db` (Prisma) in unit tests — never hit a real database in unit tests.
+- Mock `next-auth` `signIn`/`signOut` where needed.
+- Use `vi.mock()` at the top of the test file.
+- Reset mocks between tests with `vi.clearAllMocks()` in `beforeEach`.
+
+### Coverage
+
+Aim for meaningful coverage, not a coverage percentage. A well-named test that covers a real failure mode is worth more than ten tests that cover lines without asserting anything useful.
+
 ## Git Conventions
 
 ### Branches
+
 - `main` — stable, production-ready. Never commit directly to `main`.
 - `dev` — integration branch. All PRs target `dev`, not `main`.
 - `feature/<short-description>` — new features
@@ -101,6 +181,7 @@ Always run `pnpm lint` and `pnpm typecheck` before considering any change comple
 - `docs/<short-description>` — documentation only
 
 Always branch from `dev`:
+
 ```bash
 git checkout dev && git pull && git checkout -b feature/my-feature
 ```
@@ -118,6 +199,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org):
 Types: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `style`
 
 Examples:
+
 - `feat: add time entry logging to journey page`
 - `fix: correct total hours calculation when entries span midnight`
 - `chore: upgrade prisma to 6.2.0`
@@ -130,14 +212,18 @@ Do not use past tense. "add" not "added". "fix" not "fixed".
 These rules apply to all AI agents (Claude Code, Copilot, etc.) contributing to this project.
 
 ### You MUST
+
 - Read and follow this file and any CLAUDE.md in subdirectories before making changes.
-- Run `pnpm lint` and `pnpm typecheck` after every non-trivial change.
+- Run `pnpm lint`, `pnpm typecheck`, and `pnpm test` after every non-trivial change.
+- Write tests for every server action, utility function, and non-trivial client component.
+- Ensure all existing tests pass before opening a PR.
 - Keep changes focused. One PR = one logical change.
 - Write the minimum code needed to accomplish the task. No gold-plating.
 - Follow the existing patterns in the codebase. Match the style of surrounding code.
 - Use `@rohundo/db` for all database access. Never import Prisma directly in `apps/web`.
 
 ### You MUST NOT
+
 - Push directly to `main` or `dev`. All changes go through a PR.
 - Modify the Prisma schema without creating a migration (`pnpm db:migrate`).
 - Delete or rename database columns without a migration strategy.
@@ -149,7 +235,9 @@ These rules apply to all AI agents (Claude Code, Copilot, etc.) contributing to 
 - Make assumptions about user intent on ambiguous tasks — ask for clarification.
 
 ### Database Changes
+
 Any change to `packages/db/prisma/schema.prisma` requires:
+
 1. A corresponding migration: `pnpm --filter @rohundo/db db:migrate`
 2. A regenerated client: `pnpm --filter @rohundo/db db:generate`
 3. Both files committed together in the same commit.
@@ -157,7 +245,9 @@ Any change to `packages/db/prisma/schema.prisma` requires:
 Never modify existing migration files. Create new ones.
 
 ### Adding Dependencies
+
 Before adding a new package, ask:
+
 1. Is this functionality already available in an installed package?
 2. Is this package actively maintained and well-adopted?
 3. Does this package have a permissive license compatible with AGPL v3?

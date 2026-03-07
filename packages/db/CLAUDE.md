@@ -5,6 +5,7 @@ This package owns the Prisma schema, database migrations, and the shared Prisma 
 ## Responsibility
 
 `@rohundo/db` is the single source of truth for:
+
 - The database schema (`prisma/schema.prisma`)
 - All database migrations (`prisma/migrations/`)
 - The shared, singleton Prisma client (`src/index.ts`)
@@ -14,6 +15,7 @@ No other package or app should import `@prisma/client` directly. They must use `
 ## Schema Conventions
 
 ### Models
+
 - Model names: `PascalCase` and singular — `User`, `Journey`, `TimeEntry`, not `users` or `TimeEntries`.
 - Field names: `camelCase` — `createdAt`, `userId`, `isPublic`.
 - Every model must have:
@@ -22,16 +24,19 @@ No other package or app should import `@prisma/client` directly. They must use `
   - `updatedAt DateTime @updatedAt` (on mutable models)
 
 ### Relations
+
 - Always define both sides of a relation.
 - Use `onDelete: Cascade` when child records should not exist without a parent (e.g., `TimeEntry` without a `Journey`).
 - Use `onDelete: SetNull` when the child can survive without the parent (e.g., a post whose author was deleted).
 
 ### Indexes
+
 - Add `@@index` for any field used in `WHERE`, `ORDER BY`, or `JOIN` clauses in common queries.
 - Foreign keys (`userId`, `journeyId`, etc.) should always be indexed.
 - Composite indexes should reflect the actual query patterns, not be added speculatively.
 
 ### Optional Fields
+
 - Use `?` (optional) only when the field is genuinely nullable in the domain. Do not make fields optional just to avoid dealing with them at creation time.
 
 ## Making Schema Changes
@@ -54,6 +59,7 @@ pnpm --filter @rohundo/db db:generate
 ```
 
 ### What NOT to do
+
 - Never use `prisma db push` to apply schema changes. It bypasses migration history and will cause data loss in production.
 - Never edit existing migration files. They are immutable historical records.
 - Never delete migration files.
@@ -81,6 +87,7 @@ const user = await prisma.user.findUnique({ where: { id } })
 ## Adding New Models
 
 Before adding a new model, confirm:
+
 1. The model represents a distinct domain concept, not just a computed value.
 2. All required relations are defined with correct `onDelete` behavior.
 3. The model has appropriate indexes for its expected query patterns.

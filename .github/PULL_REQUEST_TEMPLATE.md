@@ -24,8 +24,9 @@ Closes #
 
 - [ ] Ran `pnpm lint` with no errors
 - [ ] Ran `pnpm typecheck` with no errors
-- [ ] Tested locally
-- [ ] Added/updated tests (if applicable)
+- [ ] Ran `pnpm test` — all tests pass
+- [ ] Added tests for new behaviour (server actions, components, utilities)
+- [ ] Tested locally end-to-end
 
 ## Screenshots
 
