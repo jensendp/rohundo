@@ -28,12 +28,14 @@ Add new route groups as features grow. Do not dump everything into the root of `
 Next.js App Router defaults to **Server Components**. This is the right default — prefer it.
 
 **Use Server Components (default) when:**
+
 - Fetching data from the database
 - Accessing environment variables
 - Rendering static or mostly static content
 - The component does not need user interaction
 
 **Add `'use client'` only when:**
+
 - Using React hooks (`useState`, `useEffect`, `useRef`, etc.)
 - Using browser APIs (`window`, `document`, etc.)
 - Handling user events directly (onClick, onChange on interactive elements)
@@ -92,12 +94,15 @@ Protected routes live in the `(app)` route group. The middleware protects this g
 ## Components
 
 ### UI Primitives (`components/ui/`)
+
 Generic, unstyled-ish components: `Button`, `Input`, `Card`, `Badge`, etc. These have no knowledge of Rohundo business logic. They accept standard HTML attributes and are fully reusable.
 
 ### Feature Components (`components/<feature>/`)
+
 Components that know about Rohundo domain concepts. Examples: `JourneyCard`, `TimeEntryForm`, `UserAvatar`. These may call server actions or receive domain data as props.
 
 ### Rules
+
 - One component per file.
 - File name matches the component name, in `kebab-case`: `journey-card.tsx` exports `JourneyCard`.
 - Props interfaces are defined in the same file as the component, not in a separate types file.

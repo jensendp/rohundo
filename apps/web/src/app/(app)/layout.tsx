@@ -15,17 +15,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             Rohundo
           </Link>
           <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-500">{session.user?.name ?? session.user?.email}</span>
+            <span className="text-sm text-gray-500">
+              {session.user?.name ?? session.user?.email}
+            </span>
             <form
               action={async () => {
                 'use server'
                 await signOut({ redirectTo: '/login' })
               }}
             >
-              <button
-                type="submit"
-                className="text-sm text-gray-500 hover:text-gray-900"
-              >
+              <button type="submit" className="text-sm text-gray-500 hover:text-gray-900">
                 Sign out
               </button>
             </form>
