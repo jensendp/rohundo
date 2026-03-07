@@ -14,7 +14,7 @@ export default async function DashboardPage() {
   })
 
   const totalMinutesAll = journeys.reduce(
-    (sum, j) => sum + j.timeEntries.reduce((s, e) => s + e.durationMinutes, 0),
+    (sum: number, j) => sum + j.timeEntries.reduce((s: number, e) => s + e.durationMinutes, 0),
     0
   )
   const totalHoursAll = Math.floor(totalMinutesAll / 60)
@@ -52,7 +52,10 @@ export default async function DashboardPage() {
       ) : (
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {journeys.map((journey) => {
-            const totalMinutes = journey.timeEntries.reduce((s, e) => s + e.durationMinutes, 0)
+            const totalMinutes = journey.timeEntries.reduce(
+              (s: number, e) => s + e.durationMinutes,
+              0
+            )
             return (
               <JourneyCard
                 key={journey.id}

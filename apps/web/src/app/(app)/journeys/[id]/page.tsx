@@ -19,7 +19,7 @@ export default async function JourneyPage({ params }: { params: Promise<{ id: st
   if (!journey) notFound()
 
   const isOwner = session?.user?.id === journey.userId
-  const totalMinutes = journey.timeEntries.reduce((sum, e) => sum + e.durationMinutes, 0)
+  const totalMinutes = journey.timeEntries.reduce((sum: number, e) => sum + e.durationMinutes, 0)
   const totalHours = Math.floor(totalMinutes / 60)
   const remainingMinutes = totalMinutes % 60
   const progressPercent = Math.min(Math.round((totalMinutes / (100 * 60)) * 100), 100)
