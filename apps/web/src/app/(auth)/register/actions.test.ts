@@ -40,22 +40,23 @@ describe('register action', () => {
   })
 
   it('returns an error when name is missing', async () => {
-    const result = await register(makeFormData({ email: 'a@b.com', password: 'password123' }))
+    const result = await register(null, makeFormData({ email: 'a@b.com', password: 'password123' }))
     expect(result).toEqual({ error: 'All fields are required.' })
   })
 
   it('returns an error when email is missing', async () => {
-    const result = await register(makeFormData({ name: 'Derek', password: 'password123' }))
+    const result = await register(null, makeFormData({ name: 'Derek', password: 'password123' }))
     expect(result).toEqual({ error: 'All fields are required.' })
   })
 
   it('returns an error when password is missing', async () => {
-    const result = await register(makeFormData({ name: 'Derek', email: 'a@b.com' }))
+    const result = await register(null, makeFormData({ name: 'Derek', email: 'a@b.com' }))
     expect(result).toEqual({ error: 'All fields are required.' })
   })
 
   it('returns an error when password is shorter than 8 characters', async () => {
     const result = await register(
+      null,
       makeFormData({ name: 'Derek', email: 'a@b.com', password: 'short' })
     )
     expect(result).toEqual({ error: 'Password must be at least 8 characters.' })
@@ -66,6 +67,7 @@ describe('register action', () => {
     mockFindUnique.mockResolvedValue({ id: 'existing-id', email: 'a@b.com' } as any)
 
     const result = await register(
+      null,
       makeFormData({ name: 'Derek', email: 'a@b.com', password: 'password123' })
     )
     expect(result).toEqual({ error: 'An account with that email already exists.' })
@@ -74,7 +76,7 @@ describe('register action', () => {
   it('creates a user and calls signIn when credentials are valid', async () => {
     mockFindUnique.mockResolvedValue(null)
 
-    await register(makeFormData({ name: 'Derek', email: 'a@b.com', password: 'password123' }))
+    await register(null, makeFormData({ name: 'Derek', email: 'a@b.com', password: 'password123' }))
 
     expect(mockCreate).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -89,7 +91,7 @@ describe('register action', () => {
   })
 
   it('hashes the password before storing it', async () => {
-    await register(makeFormData({ name: 'Derek', email: 'a@b.com', password: 'password123' }))
+    await register(null, makeFormData({ name: 'Derek', email: 'a@b.com', password: 'password123' }))
 
     const createCall = mockCreate.mock.calls[0][0]
     expect(createCall.data.password).not.toBe('password123')

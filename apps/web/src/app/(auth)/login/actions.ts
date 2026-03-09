@@ -3,9 +3,10 @@
 import { signIn } from '@/lib/auth'
 import { AuthError } from 'next-auth'
 
-type LoginResult = { error: string } | { success: true }
-
-export async function login(formData: FormData): Promise<LoginResult> {
+export async function login(
+  _prev: { error: string } | null,
+  formData: FormData
+): Promise<{ error: string } | null> {
   const email = formData.get('email') as string
   const password = formData.get('password') as string
 
@@ -22,5 +23,5 @@ export async function login(formData: FormData): Promise<LoginResult> {
     throw err
   }
 
-  return { success: true }
+  return null
 }

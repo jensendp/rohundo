@@ -5,9 +5,10 @@ import { prisma } from '@rohundo/db'
 import { signIn } from '@/lib/auth'
 import { AuthError } from 'next-auth'
 
-type RegisterResult = { error: string } | { success: true }
-
-export async function register(formData: FormData): Promise<RegisterResult> {
+export async function register(
+  _prev: { error: string } | null,
+  formData: FormData
+): Promise<{ error: string } | null> {
   const name = formData.get('name') as string
   const email = formData.get('email') as string
   const password = formData.get('password') as string
@@ -40,5 +41,5 @@ export async function register(formData: FormData): Promise<RegisterResult> {
     throw err
   }
 
-  return { success: true }
+  return null
 }
