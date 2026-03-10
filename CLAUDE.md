@@ -214,7 +214,10 @@ These rules apply to all AI agents (Claude Code, Copilot, etc.) contributing to 
 ### You MUST
 
 - Read and follow this file and any CLAUDE.md in subdirectories before making changes.
-- Run `pnpm lint`, `pnpm typecheck`, and `pnpm test` after every non-trivial change.
+- Run the full CI gate before opening a PR — all four commands must pass with no errors:
+  ```bash
+  pnpm lint && pnpm typecheck && pnpm test && pnpm format:check
+  ```
 - Write tests for every server action, utility function, and non-trivial client component.
 - Ensure all existing tests pass before opening a PR.
 - Keep changes focused. One PR = one logical change.

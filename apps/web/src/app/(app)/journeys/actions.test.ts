@@ -49,7 +49,6 @@ function mockSession(userId = AUTHED_USER_ID) {
 }
 
 function mockJourney(overrides = {}) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   mockFindUnique.mockResolvedValue({
     id: JOURNEY_ID,
     userId: AUTHED_USER_ID,

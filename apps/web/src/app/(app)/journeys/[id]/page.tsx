@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { auth } from '@/lib/auth'
 import { prisma } from '@rohundo/db'
 import { DeleteJourneyButton } from '@/components/journey/delete-journey-button'
+import { DeleteTimeEntryButton } from '@/components/journey/delete-time-entry-button'
 
 export default async function JourneyPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -12,7 +13,10 @@ export default async function JourneyPage({ params }: { params: Promise<{ id: st
     where: { id },
     include: {
       user: { select: { id: true, name: true } },
-      timeEntries: { select: { durationMinutes: true } },
+      timeEntries: {
+        select: { id: true, durationMinutes: true, notes: true, loggedAt: true },
+        orderBy: { loggedAt: 'desc' },
+      },
     },
   })
 
@@ -89,9 +93,40 @@ export default async function JourneyPage({ params }: { params: Promise<{ id: st
             </Link>
           )}
         </div>
-        <p className="mt-4 text-sm text-gray-400">
-          No time entries yet.{isOwner ? ' Log your first session to get started.' : ''}
-        </p>
+        {journey.timeEntries.length === 0 ? (
+          <p className="mt-4 text-sm text-gray-400">
+            No time entries yet.{isOwner ? ' Log your first session to get started.' : ''}
+          </p>
+        ) : (
+          <ul className="mt-4 divide-y divide-gray-100">
+            {journey.timeEntries.map((entry) => {
+              const h = Math.floor(entry.durationMinutes / 60)
+              const m = entry.durationMinutes % 60
+              const dateStr = entry.loggedAt.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+              })
+              return (
+                <li key={entry.id} className="flex items-start justify-between gap-4 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-gray-900">
+                      {h > 0 ? `${h}h ` : ''}
+                      {m > 0 ? `${m}m` : ''}
+                    </p>
+                    {entry.notes && (
+                      <p className="mt-0.5 truncate text-sm text-gray-500">{entry.notes}</p>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    <span className="text-sm text-gray-400">{dateStr}</span>
+                    {isOwner && <DeleteTimeEntryButton entryId={entry.id} journeyId={journey.id} />}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        )}
       </div>
     </div>
   )
