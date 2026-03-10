@@ -7,11 +7,19 @@ export default async function DashboardPage() {
   const session = await auth()
   const userId = session!.user!.id
 
-  const journeys = await prisma.journey.findMany({
-    where: { userId },
-    include: { timeEntries: { select: { durationMinutes: true } } },
-    orderBy: { updatedAt: 'desc' },
-  })
+  const [journeys, recentEntries] = await Promise.all([
+    prisma.journey.findMany({
+      where: { userId },
+      include: { timeEntries: { select: { durationMinutes: true } } },
+      orderBy: { updatedAt: 'desc' },
+    }),
+    prisma.timeEntry.findMany({
+      where: { journey: { userId } },
+      include: { journey: { select: { id: true, title: true } } },
+      orderBy: { loggedAt: 'desc' },
+      take: 5,
+    }),
+  ])
 
   const totalMinutesAll = journeys.reduce(
     (sum: number, j) => sum + j.timeEntries.reduce((s: number, e) => s + e.durationMinutes, 0),
@@ -68,6 +76,41 @@ export default async function DashboardPage() {
               />
             )
           })}
+        </div>
+      )}
+
+      {recentEntries.length > 0 && (
+        <div className="mt-10">
+          <h2 className="text-lg font-semibold text-gray-900">Recent activity</h2>
+          <ul className="mt-4 divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white">
+            {recentEntries.map((entry) => {
+              const h = Math.floor(entry.durationMinutes / 60)
+              const m = entry.durationMinutes % 60
+              const dateStr = entry.loggedAt.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+              })
+              return (
+                <li key={entry.id} className="flex items-center justify-between gap-4 px-5 py-3">
+                  <div className="min-w-0">
+                    <Link
+                      href={`/journeys/${entry.journey.id}`}
+                      className="text-sm font-medium text-gray-900 hover:text-brand-600"
+                    >
+                      {entry.journey.title}
+                    </Link>
+                    <p className="text-sm text-gray-500">
+                      {h > 0 ? `${h}h ` : ''}
+                      {m > 0 ? `${m}m` : ''}
+                      {entry.notes ? ` · ${entry.notes}` : ''}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-sm text-gray-400">{dateStr}</span>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       )}
     </div>
